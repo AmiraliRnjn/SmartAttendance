@@ -1,5 +1,5 @@
 name: mobile
-description: "A new Flutter project."
+description: "SmartAttendance: QR + BLE university attendance."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -30,6 +30,17 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.6.0
+  provider: ^6.1.5
+  flutter_secure_storage: ^10.3.4
+  mobile_scanner: ^7.5.2
+  qr_flutter: ^4.1.0
+  universal_ble: ^3.5.4
+  flutter_ble_peripheral: ^3.2.2
+  geolocator: ^14.0.0
+  wakelock_plus: ">=1.4.0 <2.0.0"
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

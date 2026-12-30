@@ -1,30 +1,48 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:mobile/app.dart';
+import 'package:mobile/core/api_client.dart';
+import 'package:mobile/core/repository.dart';
+import 'package:mobile/features/auth/auth_controller.dart';
 
-import 'package:mobile/main.dart';
+import 'fakes.dart';
+
+http.Response reply(Object body, [int status = 200]) =>
+    http.Response.bytes(utf8.encode(jsonEncode(body)), status);
+
+Future<void> pumpApp(WidgetTester tester, Future<http.Response> Function(http.Request) handler) async {
+  final repository = Repository(ApiClient(baseUrl: 'http://x', tokens: MemoryStore(), client: MockClient(handler)));
+  final auth = AuthController(repository)..restore();
+  await tester.pumpWidget(SmartAttendanceApp(repository: repository, auth: auth));
+  await tester.pumpAndSettle();
+}
+
+Future<void> login(WidgetTester tester) async {
+  await tester.enterText(find.byType(EditableText).at(0), 'student1');
+  await tester.enterText(find.byType(EditableText).at(1), 'secret');
+  await tester.tap(find.text('ورود'));
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('student logs in and sees the empty dashboard', (tester) async {
+    await pumpApp(tester, (request) async {
+      final path = request.url.path;
+      if (path.endsWith('auth/token/')) return reply({'access': 'a', 'refresh': 'r'});
+      if (path.endsWith('auth/me/')) return reply({'username': 'student1', 'full_name': 'S', 'role': 'student'});
+      return reply([]);
+    });
+    await login(tester);
+    expect(find.textContaining('جلسه‌ی فعالی ندارید'), findsOneWidget);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('wrong password shows an error', (tester) async {
+    await pumpApp(tester, (_) async => reply({}, 401));
+    await login(tester);
+    expect(find.textContaining('نادرست'), findsOneWidget);
   });
 }

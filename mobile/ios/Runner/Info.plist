@@ -66,5 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>برای اسکن کد QR کلاس</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>برای تشخیص حضور در کلاس با بلوتوث</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>برای تأیید حضور در محدوده‌ی کلاس</string>
 </dict>
 </plist>
